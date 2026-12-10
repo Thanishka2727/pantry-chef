@@ -1,0 +1,22 @@
+const cors = require('cors');
+const express = require('express');
+const helmet = require('helmet');
+const errorMiddleware = require('./middleware/errorMiddleware');
+
+const app = express();
+
+app.use(helmet());
+app.use(cors({
+  origin(origin, callback) {
+    callback(null, !origin || origin === process.env.CLIENT_ORIGIN);
+  },
+}));
+app.use(express.json());
+
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok' });
+});
+
+app.use(errorMiddleware);
+
+module.exports = app;

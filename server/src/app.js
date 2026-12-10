@@ -3,6 +3,7 @@ const express = require('express');
 const helmet = require('helmet');
 const errorMiddleware = require('./middleware/errorMiddleware');
 const authRoutes = require('./routes/authRoutes');
+const pantryRoutes = require('./routes/pantryRoutes');
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/pantry', pantryRoutes);
 
 app.use(errorMiddleware);
 

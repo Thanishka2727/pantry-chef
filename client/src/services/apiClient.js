@@ -12,11 +12,12 @@ const baseUrl = trimmedBaseUrl.endsWith('/api')
   : `${trimmedBaseUrl}/api`
 
 export class ApiError extends Error {
-  constructor(message, { status = null, errors = [], cause } = {}) {
+  constructor(message, { status = null, errors = [], data = null, cause } = {}) {
     super(message, { cause })
     this.name = 'ApiError'
     this.status = status
     this.errors = errors
+    this.data = data
   }
 }
 
@@ -40,6 +41,7 @@ export function toApiError(error) {
   return new ApiError(message, {
     status: response?.status ?? null,
     errors,
+    data,
     cause: error,
   })
 }

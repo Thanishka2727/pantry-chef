@@ -4,6 +4,12 @@ const SavedRecipe = require('../models/SavedRecipe');
 const { suggestRecipes } = require('../services/aiService');
 
 const recipeFields = ['title', 'ingredients', 'steps', 'timeMinutes', 'source'];
+const DAY_IN_MS = 24 * 60 * 60 * 1000;
+
+function getUtcDayTimestamp(value) {
+  const date = new Date(value);
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+}
 
 function isValidRecipeId(id) {
   return mongoose.isValidObjectId(id) && /^[a-f\d]{24}$/i.test(id);
@@ -37,16 +43,34 @@ async function suggest(req, res, next) {
     }
 
     const pantryItems = await PantryItem.find(filter).select('name expiryDate');
-    const expiryThreshold = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
-    const ingredients = pantryItems.map((item) => item.name);
+    const now = new Date();
+    const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const expiryThreshold = today + 3 * DAY_IN_MS;
+    const itemsWithExpiryDay = pantryItems.map((item) => ({
+      item,
+      expiryDay: item.expiryDate ? getUtcDayTimestamp(item.expiryDate) : null,
+    }));
+    const expiredItems = itemsWithExpiryDay.filter(
+      ({ expiryDay }) => expiryDay !== null && expiryDay < today,
+    );
+    const expiredSkipped = expiredItems.map(({ item }) => item.name);
+    const availableItems = itemsWithExpiryDay.filter(
+      ({ expiryDay }) => expiryDay === null || expiryDay >= today,
+    );
+    const ingredients = availableItems.map(({ item }) => item.name);
 
     if (ingredients.length === 0) {
-      return res.status(400).json({ message: 'No pantry ingredients available' });
+      return res
+        .status(400)
+        .json({ message: 'No pantry ingredients available', expiredSkipped });
     }
 
-    const expiringIngredients = pantryItems
-      .filter((item) => item.expiryDate && item.expiryDate <= expiryThreshold)
-      .map((item) => item.name);
+    const expiringIngredients = availableItems
+      .filter(
+        ({ expiryDay }) =>
+          expiryDay !== null && expiryDay <= expiryThreshold,
+      )
+      .map(({ item }) => item.name);
 
     let recipes;
     try {
@@ -58,10 +82,11 @@ async function suggest(req, res, next) {
     } catch {
       return res.status(502).json({
         message: 'Recipe suggestions are unavailable right now',
+        expiredSkipped,
       });
     }
 
-    return res.json({ recipes });
+    return res.json({ recipes, expiredSkipped });
   } catch (err) {
     return next(err);
   }
@@ -69,7 +94,7 @@ async function suggest(req, res, next) {
 
 async function list(req, res, next) {
   try {
-    const recipes = await SavedRecipe.find({ userId: req.user.id }).sort({
+    const recipes = await SavedRecipe.find({ user: req.user.id }).sort({
       createdAt: -1,
     });
     return res.json({ recipes });
@@ -82,7 +107,7 @@ async function create(req, res, next) {
   try {
     const recipe = await SavedRecipe.create({
       ...pickRecipeFields(req.body),
-      userId: req.user.id,
+      user: req.user.id,
     });
     return res.status(201).json({ recipe });
   } catch (err) {
@@ -98,7 +123,7 @@ async function remove(req, res, next) {
   try {
     const recipe = await SavedRecipe.findOneAndDelete({
       _id: req.params.id,
-      userId: req.user.id,
+      user: req.user.id,
     });
 
     if (!recipe) {

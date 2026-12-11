@@ -46,6 +46,7 @@ function getPrompt({ ingredients, expiringIngredients, filters }) {
   return [
     'Suggest up to 3 practical recipes using the provided pantry ingredients.',
     'Prefer expiring ingredients first and use them prominently.',
+    'Assume salt, oil, water, and common spices are already available; never list them under missingIngredients.',
     'Respect all supplied filters: diet (veg or nonveg), maxTime in minutes, and cuisine.',
     'Return only a JSON array. Each recipe must have exactly these fields:',
     'title (string), usesIngredients (non-empty array of strings), missingIngredients (array of strings), timeMinutes (positive number), steps (non-empty array of strings).',

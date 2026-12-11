@@ -1,12 +1,12 @@
 import { apiClient } from './apiClient.js'
 
-export async function listPantryItems(params = {}) {
-  const { data } = await apiClient.get('/pantry', { params })
+export async function listPantryItems(params = {}, config = {}) {
+  const { data } = await apiClient.get('/pantry', { ...config, params })
   return data
 }
 
-export async function listExpiringPantryItems() {
-  const { data } = await apiClient.get('/pantry/expiring')
+export async function listExpiringPantryItems(config = {}) {
+  const { data } = await apiClient.get('/pantry/expiring', config)
   return data
 }
 

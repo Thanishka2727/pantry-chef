@@ -1,7 +1,7 @@
 import { apiClient } from './apiClient.js'
 
-export async function listSavedRecipes() {
-  const { data } = await apiClient.get('/recipes')
+export async function listSavedRecipes(config = {}) {
+  const { data } = await apiClient.get('/recipes', config)
   return data
 }
 

@@ -235,6 +235,11 @@ I used the Code0 VS Code extension throughout as a planning and building assista
 - **What I did:** installed and signed in to Copilot CLI, restarted the window, and re-authenticated
 - **Outcome:** working Code0 workflow for the rest of the project
 
+## Screenshots:
+<img width="1897" height="987" alt="image" src="https://github.com/user-attachments/assets/6119e348-429b-4b1a-ac2e-7272cb0e0209" />
+
+
+
 ## Author
 
 Thanishka Kakarla

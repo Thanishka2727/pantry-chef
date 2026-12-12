@@ -238,6 +238,13 @@ I used the Code0 VS Code extension throughout as a planning and building assista
 ## Screenshots:
 <img width="1897" height="987" alt="image" src="https://github.com/user-attachments/assets/6119e348-429b-4b1a-ac2e-7272cb0e0209" />
 
+<img width="1915" height="922" alt="image" src="https://github.com/user-attachments/assets/d57972fd-d741-49aa-b662-7eb12e70cc48" />
+<img width="1911" height="895" alt="image" src="https://github.com/user-attachments/assets/ed4c402d-8696-42c6-a689-c9ead75e3ab1" />
+<img width="1873" height="930" alt="image" src="https://github.com/user-attachments/assets/c8b29b6e-7abf-428a-81ee-097f6d5ba395" />
+<img width="1548" height="892" alt="image" src="https://github.com/user-attachments/assets/71baa631-110f-4e76-bdd4-52f8228daf97" />
+<img width="1912" height="1067" alt="image" src="https://github.com/user-attachments/assets/0942ef1f-3bae-4a23-bfc6-98620062753d" />
+
+
 
 
 ## Author
